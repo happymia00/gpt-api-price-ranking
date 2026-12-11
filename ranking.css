@@ -49,6 +49,9 @@ button, input { font: inherit; }
 .provider small, .cost small, .evidence small { display: block; font-size: 12px; }
 .view { display: inline-flex; align-items: center; min-height: 28px; font-size: 13px; font-weight: 650; }
 .checked { font-size: 12px; }
+.ofox-quote { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 7px 10px; border: 1px solid var(--accent); border-radius: 8px; color: var(--deep-accent); background: var(--tint); text-decoration: none; }
+.ofox-quote small { display: block; font-size: 12px; }
+.ofox-quote:hover span > strong { text-decoration: underline; }
 .quotes { padding: 13px; }
 .quotes h2 { margin-bottom: 9px; }
 table { width: 100%; border-collapse: collapse; text-align: left; }

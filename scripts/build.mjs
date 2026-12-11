@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { mkdir, copyFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { cardHeight, cardWidth, renderShareCard } from "./share-card.mjs";
 
 const models = [
   ["gpt-6.2-sol", "GPT-6.2 Sol", ""],
@@ -9,6 +11,7 @@ const models = [
 const origin = "https://happymia00.github.io/gpt-api-price-ranking/";
 const feedUrl = "https://ofox-gpt-price-review-b93f1288f2eb259fcd0f8ead.mia885008.chatgpt.site/api/rankings";
 const usage = "3M uncached input + 1M output";
+const workload = `${usage} · USD regular rates`;
 const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[c]);
@@ -21,6 +24,9 @@ const date = new Intl.DateTimeFormat("en-SG", {
 });
 const shortDate = new Intl.DateTimeFormat("en-SG", {
   month: "short", day: "numeric", timeZone: "Asia/Singapore",
+});
+const cardDate = new Intl.DateTimeFormat("en-SG", {
+  dateStyle: "medium", timeZone: "Asia/Singapore",
 });
 
 function checked(when, manual = false, compact = false) {
@@ -44,18 +50,21 @@ async function snapshot(id) {
   return data;
 }
 
-function render(model, data) {
+function render(model, data, { leaders, ofox, tieNote, image }) {
   const [id, label, path] = model;
   const url = origin + path;
   const assets = path ? "../" : "./";
-  const lead = data.rows[0];
   const ties = data.rows.filter(row => row.rank === 1).length;
   const title = label + " API price ranking";
   const description = "Compare " + data.rows.length + " published " + label +
     " provider quotes for the same workload. See token rates, quote sources and check dates.";
+  const topQuotes = leaders.map(row => `#${row.rank} ${row.provider} ${money(row.value)}`).join(" · ");
+  const ofoxQuote = ofox ? `Ofox ${money(ofox.row.value)} (rank #${ofox.row.rank})` : "";
+  const socialDescription = [topQuotes, tieNote, ofoxQuote, workload].filter(Boolean).join(". ") + ".";
+  const socialAlt = `${label}. ${socialDescription} Checked ${cardDate.format(new Date(data.checkedAt))} SGT.`;
   const nav = models.map(([modelId, name, href]) =>
     `<a href="${escape(assets + href)}"${modelId === id ? ' aria-current="page"' : ""}>${escape(name)}</a>`).join("");
-  const cards = data.rows.slice(0, 3).map((row, index) =>
+  const cards = leaders.map((row, index) =>
     `<li${row.rank === 1 ? ' class="leader"' : ""}>
       <span class="rank" aria-label="Rank ${row.rank}">${row.rank}</span>
       <div class="provider"><strong>${escape(row.provider)}</strong>
@@ -80,9 +89,6 @@ function render(model, data) {
       </td>
     </tr>`;
   }).join("");
-  const social = origin + "social.png";
-  const socialMessage = (ties > 1 ? ties + " providers tie at " : lead.provider + " leads at ") +
-    money(lead.value) + " USD for " + usage + " on " + label + ".";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -93,13 +99,18 @@ function render(model, data) {
   <link rel="canonical" href="${escape(url)}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escape(title)}">
-  <meta property="og:description" content="${escape(description)}">
+  <meta property="og:description" content="${escape(socialDescription)}">
   <meta property="og:url" content="${escape(url)}">
-  <meta property="og:image" content="${social}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="GPT API Price Ranking. Compare provider quotes by model.">
+  <meta property="og:image" content="${escape(image)}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="${cardWidth}">
+  <meta property="og:image:height" content="${cardHeight}">
+  <meta property="og:image:alt" content="${escape(socialAlt)}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escape(title)}">
+  <meta name="twitter:description" content="${escape(socialDescription)}">
+  <meta name="twitter:image" content="${escape(image)}">
+  <meta name="twitter:image:alt" content="${escape(socialAlt)}">
   <link rel="stylesheet" href="${assets}ranking.css">
   <script src="${assets}share.js" defer></script>
 </head>
@@ -108,7 +119,7 @@ function render(model, data) {
   <header class="page-head">
     <div><h1>GPT API Price Ranking</h1><p>Compare provider quotes for the same model and usage.</p></div>
     <div class="share-area">
-      <button id="share-ranking" hidden data-url="${escape(url)}" data-title="${escape(title)}" data-text="${escape(socialMessage)}">Share ranking</button>
+      <button id="share-ranking" hidden data-url="${escape(url)}" data-title="${escape(title)}" data-text="${escape(socialDescription)}">Share ranking</button>
       <input hidden id="share-url" aria-label="Copy ranking link" readonly>
       <span id="share-status" role="status"></span>
     </div>
@@ -124,6 +135,7 @@ function render(model, data) {
     </div>
     <ol class="leaders">${cards}</ol>
     <p class="checked">Last price check ${checked(data.checkedAt)}</p>
+    ${ofox ? `<a class="ofox-quote" href="#quote-${ofox.index}"><span><strong>Ofox quote</strong><small>Rank #${ofox.row.rank} · View quote</small></span><strong class="number">${money(ofox.row.value)}</strong></a>` : ""}
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
     <h2 id="quotes-title">${escape(label)} provider prices</h2>
@@ -145,12 +157,29 @@ function render(model, data) {
 }
 
 const data = await Promise.all(models.map(([id]) => snapshot(id)));
-await mkdir("dist", {recursive:true});
+await mkdir("dist/social", {recursive:true});
 await Promise.all(["ranking.css", "share.js", "social.png"].map(file => copyFile(file, join("dist", file))));
 await Promise.all(models.map(async (model, index) => {
+  const [id, label, path] = model;
+  const { rows, checkedAt } = data[index];
+  const leaders = rows.slice(0, 3);
+  const ofoxIndex = rows.findIndex(row => row.provider.toLowerCase() === "ofox");
+  const ofox = ofoxIndex >= leaders.length ? { row: rows[ofoxIndex], index: ofoxIndex } : null;
+  const lastRank = leaders.at(-1).rank;
+  const extraTies = rows.slice(leaders.length).filter(row => row.rank === lastRank);
+  const tieNote = extraTies.length === 1 ? `${extraTies[0].provider} also tied at #${lastRank}` :
+    extraTies.length > 1 ? `${extraTies.length} more tied at #${lastRank}` : "";
+  const png = renderShareCard({ model: label, leaders, ofox: ofox?.row, workload, tieNote, money,
+    checkDate: `${cardDate.format(new Date(checkedAt))} SGT` });
+  const imagePath = `social/${id}.png`;
+  const version = createHash("sha256").update(png).digest("hex").slice(0, 12);
+  const image = `${origin}${imagePath}?v=${version}`;
   const folder = join("dist", model[2]);
   await mkdir(folder, {recursive:true});
-  await writeFile(join(folder, "index.html"), render(model, data[index]));
+  await Promise.all([
+    writeFile(join("dist", imagePath), png),
+    writeFile(join(folder, "index.html"), render(model, data[index], { leaders, ofox, tieNote, image })),
+  ]);
 }));
 await writeFile("dist/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   models.map(model => `  <url><loc>${escape(origin + model[2])}</loc></url>`).join("\n") + "\n</urlset>\n");
