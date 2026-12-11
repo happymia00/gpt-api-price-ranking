@@ -53,7 +53,8 @@ button, input { font: inherit; }
 .ofox-quote small { display: block; font-size: 12px; }
 .ofox-quote:hover span > strong { text-decoration: underline; }
 .quotes { padding: 13px; }
-.quotes h2 { margin-bottom: 9px; }
+.quotes-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; margin-bottom: 7px; }
+.suggest-quote { display: inline-flex; align-items: center; min-height: 44px; color: var(--deep-accent); font-size: 13px; font-weight: 650; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 td, th { padding: 8px; border-top: 1px solid var(--line); vertical-align: top; }
 thead th { background: var(--page); font-size: 12px; }

@@ -1,0 +1,40 @@
+name: Suggest a price or correction
+description: Add a missing API quote or correct one on the ranking.
+title: "Price quote: "
+body:
+  - type: markdown
+    attributes:
+      value: Add a public price so it can be checked against the original source. This submission is public.
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: GPT-6.2 Astra
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Original pricing URL
+      placeholder: https://provider.example/pricing
+    validations:
+      required: true
+  - type: textarea
+    id: prices
+    attributes:
+      label: Published rates
+      description: Include uncached input and output rates per 1 million tokens, with the quoted currency.
+      placeholder: 'Input USD $2.00 per 1M tokens, output USD $8.00 per 1M tokens.'
+    validations:
+      required: true
+  - type: input
+    id: terms
+    attributes:
+      label: Region, tier or other conditions
+      description: Include any context threshold, minimum spend, or special rate that affects the quote.

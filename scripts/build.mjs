@@ -56,6 +56,8 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   const assets = path ? "../" : "./";
   const ties = data.rows.filter(row => row.rank === 1).length;
   const title = label + " API price ranking";
+  const quoteForm = new URL("https://github.com/happymia00/gpt-api-price-ranking/issues/new");
+  quoteForm.search = new URLSearchParams({ template: "price-quote.yml", title: `Price quote: ${label}`, model: label });
   const description = "Compare " + data.rows.length + " published " + label +
     " provider quotes for the same workload. See token rates, quote sources and check dates.";
   const topQuotes = leaders.map(row => `#${row.rank} ${row.provider} ${money(row.value)}`).join(" · ");
@@ -138,7 +140,10 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
     ${ofox ? `<a class="ofox-quote" href="#quote-${ofox.index}"><span><strong>Ofox quote</strong><small>Rank #${ofox.row.rank} · View quote</small></span><strong class="number">${money(ofox.row.value)}</strong></a>` : ""}
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
-    <h2 id="quotes-title">${escape(label)} provider prices</h2>
+    <div class="quotes-heading">
+      <h2 id="quotes-title">${escape(label)} provider prices</h2>
+      <a class="suggest-quote" href="${escape(quoteForm.href)}">Suggest a price or correction</a>
+    </div>
     <table role="table">
       <caption class="visually-hidden">Prices in USD for ${usage}</caption>
       <thead role="rowgroup"><tr role="row"><th scope="col">Rank</th><th scope="col">Provider</th><th scope="col">Cost</th><th scope="col">Input / 1M</th><th scope="col">Output / 1M</th><th scope="col">Source and check date</th></tr></thead>
