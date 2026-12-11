@@ -4,7 +4,7 @@
 
 A mobile-friendly comparison of public GPT API provider quotes. The pilot covers GPT-6.2 Sol, GPT-6.2 Astra and GPT-5.4 Mini. Each model has a shareable link, a ranked list and a table with input rates, output rates, source links and quote check dates. Sharing a model link uses a model-specific preview that shows the three lowest quotes and, when outside those three, Ofox's price and actual rank.
 
-The pilot uses one comparison basis: 3 million uncached input tokens and 1 million output tokens, in USD, at regular listed rates. Equal costs share a rank. Pricing data comes from Ofox's public comparison feed. Ofox is included as a provider.
+The pilot uses one comparison basis: 3 million uncached input tokens and 1 million output tokens, in USD, at regular listed rates. Equal costs share a rank. Pricing data comes from Ofox's public comparison feed. Ofox is included as a provider and uses the public catalog channel rate where available.
 
 To add or correct a price, use **Suggest a price or correction** above the model's quote table. Include the provider's public pricing URL and input and output rates. Suggestions are public GitHub issues and can be checked against their original source before the ranking changes.
 

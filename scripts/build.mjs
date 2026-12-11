@@ -10,6 +10,7 @@ const models = [
 ];
 const origin = "https://happymia00.github.io/gpt-api-price-ranking/";
 const feedUrl = "https://ofox-gpt-price-review-b93f1288f2eb259fcd0f8ead.mia885008.chatgpt.site/api/rankings";
+const ofoxCatalogUrl = "https://api.ofox.ai/v2/models/catalog?limit=500&include=provider_price";
 const usage = "3M uncached input + 1M output";
 const workload = `${usage} · USD regular rates`;
 const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -36,7 +37,15 @@ function checked(when, manual = false, compact = false) {
     escape(compact ? shortDate.format(new Date(when)) : full) + "</time>";
 }
 
-async function snapshot(id) {
+async function fetchOfoxCatalog() {
+  const response = await fetch(ofoxCatalogUrl, {signal:AbortSignal.timeout(20000)});
+  if (!response.ok) throw new Error(`Ofox catalog returned HTTP ${response.status}`);
+  const { data } = await response.json();
+  if (!Array.isArray(data)) throw new Error("Unexpected Ofox catalog response");
+  return { data, checkedAt: new Date().toISOString() };
+}
+
+async function snapshot(id, catalog) {
   const url = new URL(feedUrl);
   url.search = new URLSearchParams({model:id, scope:"regular", mode:"mix", input:"3", output:"1"});
   const response = await fetch(url, {signal:AbortSignal.timeout(20000)});
@@ -47,6 +56,27 @@ async function snapshot(id) {
     data.rows.some(row => typeof row.provider !== "string" || !Number.isFinite(row.value) || !Number.isInteger(row.rank))) {
     throw new Error("Unexpected comparison data for " + id);
   }
+  const model = catalog.data.find(model => model.id === `openai/${id}`);
+  const channel = model?.provider_price;
+  const rates = channel?.pricing ?? model?.pricing;
+  const input = Number.parseFloat(rates?.input) * 1e6;
+  const output = Number.parseFloat(rates?.output) * 1e6;
+  const ofox = data.rows.find(row => row.provider.toLowerCase() === "ofox");
+  if (!ofox || ![input, output].every(rate => Number.isFinite(rate) && rate > 0)) {
+    throw new Error(`${id} has no comparable Ofox catalog quote`);
+  }
+  Object.assign(ofox, {
+    input, output, value: Number((input * data.input + output * data.output).toFixed(9)),
+    source: ofoxCatalogUrl, checkedAt: catalog.checkedAt, manual: false,
+    terms: channel?.provider_type
+      ? `Ofox public channel rate (${channel.provider_type.replaceAll("_", " ")}). Other channels can have different prices.`
+      : "Ofox published catalog rate.",
+  });
+  data.rows.sort((first, second) => first.value - second.value);
+  data.rows.forEach((row, index) => {
+    const previous = data.rows[index - 1];
+    row.rank = previous && Math.abs(row.value - previous.value) < 1e-9 ? previous.rank : index + 1;
+  });
   return data;
 }
 
@@ -136,7 +166,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
       <a class="all" href="#all-quotes">All quotes (${data.rows.length})</a>
     </div>
     <ol class="leaders">${cards}</ol>
-    <p class="checked">Last price check ${checked(data.checkedAt)}</p>
+    <p class="checked">Last comparison feed check ${checked(data.checkedAt)}</p>
     ${ofox ? `<a class="ofox-quote" href="#quote-${ofox.index}"><span><strong>Ofox quote</strong><small>Rank #${ofox.row.rank} · View quote</small></span><strong class="number">${money(ofox.row.value)}</strong></a>` : ""}
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
@@ -152,8 +182,8 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   </section>
   <section class="method">
     <h2>How this ranking works</h2>
-    <p>We multiply published short-context input and output rates by the stated workload. Quotes are ranked by cost within the regular-rate scope. Equal prices share a rank. Route, region and account terms can affect what you pay.</p>
-    <p>Pricing data comes from Ofox's public comparison feed. Ofox also appears in the ranking. Each provider's original quote and check status are listed above.</p>
+    <p>We multiply published short-context rates by total input and output across requests. Quotes are ranked by cost within the regular-rate scope. Equal prices share a rank. Route, region, per-request limits and account terms can affect what you pay.</p>
+    <p>Pricing data comes from Ofox's public comparison feed. Ofox also appears in the ranking and uses its public catalog channel rate where available. Each provider's original quote and check status are listed above.</p>
   </section>
   <footer><a href="https://github.com/happymia00/gpt-api-price-ranking">Source and update process on GitHub</a></footer>
 </main>
@@ -161,7 +191,8 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
 </html>`;
 }
 
-const data = await Promise.all(models.map(([id]) => snapshot(id)));
+const catalog = await fetchOfoxCatalog();
+const data = await Promise.all(models.map(([id]) => snapshot(id, catalog)));
 await mkdir("dist/social", {recursive:true});
 await Promise.all(["ranking.css", "share.js", "social.png"].map(file => copyFile(file, join("dist", file))));
 await Promise.all(models.map(async (model, index) => {
