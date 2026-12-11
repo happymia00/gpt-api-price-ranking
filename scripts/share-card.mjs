@@ -49,15 +49,18 @@ export function renderShareCard({ model, leaders, ofox, workload, checkDate, tie
     box(left, y, right - left, 74, first ? orangeTint : "#ffffff", first ? orange : line);
     box(left + 14, y + 12, 70, 50, first ? deepOrange : "#e7e7e7", null, 8);
     text(`#${row.rank}`, left + 49, y + 37, { size: 31, weight: 750, color: first ? "#ffffff" : ink, align: "center" });
-    text(row.provider, left + 103, y + 37, { size: 40, weight: 700, maxWidth: 660 });
+    text(row.provider, left + 103, y + (row.note ? 26 : 37), { size: 40, weight: 700, maxWidth: 660 });
+    if (row.note) {
+      text(row.note.short, left + 103, y + 58, { size: 25, color: muted, maxWidth: 660 });
+    }
     text(money(row.value), right - 20, y + 37, { size: 43, weight: 800, align: "right", maxWidth: 260 });
   });
 
   if (ofox) {
-    box(left, 477, right - left, 62, orangeTint, orange);
-    text("Ofox quote", left + 20, 508, { size: 32, weight: 750, color: deepOrange });
+    box(left, 477, right - left, 62, "#ffffff", line);
+    text("Ofox quote", left + 20, 508, { size: 32, weight: 750 });
     text(`Rank #${ofox.rank}`, left + 231, 508, { size: 28, color: muted });
-    text(money(ofox.value), right - 20, 508, { size: 36, weight: 800, color: deepOrange, align: "right", maxWidth: 260 });
+    text(money(ofox.value), right - 20, 508, { size: 36, weight: 800, align: "right", maxWidth: 260 });
   }
 
   if (tieNote) {

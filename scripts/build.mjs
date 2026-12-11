@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, copyFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cardHeight, cardWidth, renderShareCard } from "./share-card.mjs";
+import { quoteNote } from "./quote-notes.mjs";
 
 const models = [
   ["gpt-6.2-sol", "GPT-6.2 Sol", ""],
@@ -31,7 +32,7 @@ const cardDate = new Intl.DateTimeFormat("en-SG", {
 });
 
 function checked(when, manual = false, compact = false) {
-  if (!when || !Number.isFinite(Date.parse(when))) return "Check date unavailable";
+  if (!when || !Number.isFinite(Date.parse(when))) return compact ? "No check date" : "Check date unavailable";
   const full = date.format(new Date(when)) + " SGT";
   return (manual ? "Manual · " : "") + '<time datetime="' + escape(when) + '" title="' + escape(full) + '">' +
     escape(compact ? shortDate.format(new Date(when)) : full) + "</time>";
@@ -88,23 +89,27 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   const title = label + " API price ranking";
   const quoteForm = new URL("https://github.com/happymia00/gpt-api-price-ranking/issues/new");
   quoteForm.search = new URLSearchParams({ template: "price-quote.yml", title: `Price quote: ${label}`, model: label });
+  const ofoxModel = new URL(`https://ofox.ai/models/openai/${id}`);
+  ofoxModel.search = new URLSearchParams({ utm_source: "github_pages", utm_medium: "referral", utm_campaign: "gpt_api_price_ranking", utm_content: id });
+  const official = data.official?.source?.startsWith("https://") && Number.isFinite(data.official.value) ? data.official : null;
   const description = "Compare " + data.rows.length + " published " + label +
     " provider quotes for the same workload. See token rates, quote sources and check dates.";
   const topQuotes = leaders.map(row => `#${row.rank} ${row.provider} ${money(row.value)}`).join(" · ");
   const ofoxQuote = ofox ? `Ofox ${money(ofox.row.value)} (rank #${ofox.row.rank})` : "";
   const socialDescription = [topQuotes, tieNote, ofoxQuote, workload].filter(Boolean).join(". ") + ".";
-  const socialAlt = `${label}. ${socialDescription} Checked ${cardDate.format(new Date(data.checkedAt))} SGT.`;
+  const socialNotes = leaders.filter(row => row.note).map(row => `${row.provider} ${row.note.short}.`).join(" ");
+  const socialAlt = [`${label}.`, socialDescription, socialNotes, `Checked ${cardDate.format(new Date(data.checkedAt))} SGT.`].filter(Boolean).join(" ");
   const nav = models.map(([modelId, name, href]) =>
     `<a href="${escape(assets + href)}"${modelId === id ? ' aria-current="page"' : ""}>${escape(name)}</a>`).join("");
   const cards = leaders.map((row, index) =>
     `<li${row.rank === 1 ? ' class="leader"' : ""}>
-      <span class="rank" aria-label="Rank ${row.rank}">${row.rank}</span>
-      <div class="provider"><strong>${escape(row.provider)}</strong>
-        ${row.rank === 1
-          ? `<a class="view" href="#quote-${index}" aria-label="View quote for ${escape(row.provider)}">View quote</a>`
-          : `<small>${checked(row.checkedAt, row.manual, true)}</small>`}
-      </div>
-      <div class="cost"><strong>${money(row.value)}</strong>${row.rank === 1 ? `<small>${checked(row.checkedAt, row.manual, true)}</small>` : ""}</div>
+      <a class="quote-link" href="#quote-${index}" aria-label="View quote for ${escape(row.provider)}" aria-describedby="rank-${index} quote-cost-${index} quote-context-${index}">
+        <span class="rank" id="rank-${index}"><span class="visually-hidden">Rank </span>${row.rank}</span>
+        <span class="provider"><strong>${escape(row.provider)}</strong>
+          <small id="quote-context-${index}">${row.note ? escape(row.note.short) : checked(row.checkedAt, row.manual, true)}</small>
+        </span>
+        <span class="cost"><strong id="quote-cost-${index}">${money(row.value)}</strong><small class="view">View quote</small></span>
+      </a>
     </li>`).join("");
   const rows = data.rows.map((row, index) => {
     const link = row.source?.startsWith("https://")
@@ -117,7 +122,8 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
       <td role="cell" class="number output" data-unit="Output / 1M">${money(row.output)}</td>
       <td role="cell" class="evidence">${link}
         <small>${checked(row.checkedAt, row.manual)}</small>
-        ${row.terms ? `<details><summary>View terms</summary><p>${escape(row.terms)}</p></details>` : ""}
+        ${row.note ? `<p class="terms-note">${escape(row.note.detail)} <a href="${escape(row.note.source)}">Terms checked <time datetime="${row.note.checkedOn}">${cardDate.format(new Date(row.note.checkedOn))}</time></a></p>` :
+          row.terms ? `<details><summary>View terms</summary><p>${escape(row.terms)}</p></details>` : ""}
       </td>
     </tr>`;
   }).join("");
@@ -149,7 +155,8 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
 <body>
 <main>
   <header class="page-head">
-    <div><h1>GPT API Price Ranking</h1><p>Compare provider quotes for the same model and usage.</p></div>
+    <h1>GPT API Price Ranking</h1>
+    <p>Published by <a href="#method">Ofox</a></p>
     <div class="share-area">
       <button id="share-ranking" hidden data-url="${escape(url)}" data-title="${escape(title)}" data-text="${escape(socialDescription)}">Share ranking</button>
       <input hidden id="share-url" aria-label="Copy ranking link" readonly>
@@ -159,15 +166,17 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   <nav class="models" aria-label="Models">${nav}</nav>
   <section class="ranking" aria-labelledby="lowest">
     <div class="ranking-head">
-      <div>
-        <h2 id="lowest">${ties > 1 ? `${ties} tied for lowest` : "Lowest quotes"}</h2>
-        <p>USD · ${usage} · Regular rates</p>
-      </div>
+      <h2 id="lowest">${ties > 1 ? `${ties} tied for lowest` : "Lowest quotes"}</h2>
+      <p>${usage}<span>USD total across requests</span></p>
       <a class="all" href="#all-quotes">All quotes (${data.rows.length})</a>
     </div>
     <ol class="leaders">${cards}</ol>
+    ${tieNote ? `<p class="tie-note"><a href="#all-quotes">${escape(tieNote)}</a></p>` : ""}
+    <div class="price-references">
+      ${official ? `<a class="reference" href="${escape(official.source)}"><span>OpenAI list price</span><strong class="number">${money(official.value)}</strong></a>` : ""}
+      ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span>Ofox quote <small>Rank #${ofox.row.rank}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" href="${escape(ofoxModel.href)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
+    </div>
     <p class="checked">Last comparison feed check ${checked(data.checkedAt)}</p>
-    ${ofox ? `<a class="ofox-quote" href="#quote-${ofox.index}"><span><strong>Ofox quote</strong><small>Rank #${ofox.row.rank} · View quote</small></span><strong class="number">${money(ofox.row.value)}</strong></a>` : ""}
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
     <div class="quotes-heading">
@@ -180,7 +189,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
       <tbody role="rowgroup">${rows}</tbody>
     </table>
   </section>
-  <section class="method">
+  <section class="method" id="method">
     <h2>How this ranking works</h2>
     <p>We multiply published short-context rates by total input and output across requests. Quotes are ranked by cost within the regular-rate scope. Equal prices share a rank. Route, region, per-request limits and account terms can affect what you pay.</p>
     <p>Pricing data comes from Ofox's public comparison feed. Ofox also appears in the ranking and uses its public catalog channel rate where available. Each provider's original quote and check status are listed above.</p>
@@ -198,6 +207,7 @@ await Promise.all(["ranking.css", "share.js", "social.png"].map(file => copyFile
 await Promise.all(models.map(async (model, index) => {
   const [id, label, path] = model;
   const { rows, checkedAt } = data[index];
+  rows.forEach(row => { row.note = quoteNote(row.source); });
   const leaders = rows.slice(0, 3);
   const ofoxIndex = rows.findIndex(row => row.provider.toLowerCase() === "ofox");
   const ofox = ofoxIndex >= leaders.length ? { row: rows[ofoxIndex], index: ofoxIndex } : null;
