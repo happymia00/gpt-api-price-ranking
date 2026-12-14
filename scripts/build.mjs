@@ -31,6 +31,16 @@ function older(when, attemptedAt) {
   return Boolean(when && day.format(new Date(when)) !== day.format(new Date(attemptedAt)));
 }
 
+function ofoxReferral(href, content) {
+  const url = URL.parse(href);
+  if (!url || url.origin !== "https://ofox.ai") return href;
+  url.searchParams.set("utm_source", "github_pages");
+  url.searchParams.set("utm_medium", "referral");
+  url.searchParams.set("utm_campaign", "gpt_api_price_ranking");
+  url.searchParams.set("utm_content", content);
+  return url.href;
+}
+
 function render(model, data, { leaders, ofox, tieNote, image }) {
   const [id, label, path] = model;
   const url = origin + path;
@@ -39,8 +49,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   const title = label + " API price ranking";
   const quoteForm = new URL("https://github.com/happymia00/gpt-api-price-ranking/issues/new");
   quoteForm.search = new URLSearchParams({ template: "price-quote.yml", title: `Price quote: ${label}`, model: label });
-  const ofoxModel = new URL(`https://ofox.ai/models/openai/${id}`);
-  ofoxModel.search = new URLSearchParams({ utm_source: "github_pages", utm_medium: "referral", utm_campaign: "gpt_api_price_ranking", utm_content: id });
+  const ofoxModel = ofoxReferral(`https://ofox.ai/models/openai/${id}`, id);
   const official = data.official?.source?.startsWith("https://") && Number.isFinite(data.official.value) ? data.official : null;
   const description = "Compare " + data.rows.length + " published " + label +
     " provider quotes for the same workload. See token rates, quote sources and check dates.";
@@ -65,8 +74,9 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   const rows = data.rows.map((row, index) => {
     const stale = older(row.checkedAt, data.attemptedAt);
     const details = [row.terms, stale ? "Kept from an earlier successful check." : ""].filter(Boolean);
-    const link = row.source?.startsWith("https://")
-      ? `<a href="${escape(row.source)}" aria-label="Original quote from ${escape(row.provider)}">Original quote</a>` : "Source unavailable";
+    const source = row.provider === "Ofox" ? ofoxReferral(row.source, `${id}_original_quote`) : row.source;
+    const link = source?.startsWith("https://")
+      ? `<a href="${escape(source)}" aria-label="Original quote from ${escape(row.provider)}">Original quote</a>` : "Source unavailable";
     return `<tr id="quote-${index}" role="row">
       <td role="cell" class="place">${row.rank}</td>
       <th role="rowheader" scope="row" class="provider">${escape(row.provider)}</th>
@@ -128,7 +138,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
     <ol class="leaders">${cards}</ol>
     ${tieNote ? `<p class="tie-note"><a href="#all-quotes">${escape(tieNote)}</a></p>` : ""}
     <div class="price-references" aria-label="Ofox and OpenAI benchmark prices">
-      ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span><b>Ofox</b> <small>#${ofox.row.rank}${ofox.row.sale ? " · Sale" : ""}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" href="${escape(ofoxModel.href)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
+      ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span><b>Ofox</b> <small>#${ofox.row.rank}${ofox.row.sale ? " · Sale" : ""}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" href="${escape(ofoxModel)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
       ${official ? `<a class="reference official-reference" href="${escape(official.source)}"><span>OpenAI list price ↗</span><strong class="number">${money(official.value)}</strong></a>` : ""}
     </div>
     <details class="checked">

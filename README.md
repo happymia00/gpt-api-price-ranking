@@ -4,7 +4,7 @@
 
 Compare published quotes for GPT-6.2 Sol, GPT-6.2 Astra and GPT-5.4 Mini. Each model has a shareable link and a card with its lowest quotes. The full table links each price to its original source and shows when it was checked.
 
-Prices are in USD for 3 million uncached input tokens and 1 million output tokens, using each provider's published short-context rates. Equal prices share a rank. Ofox publishes the comparison and appears in it. An active Ofox sale rate is labeled where used.
+Prices are in USD for 3 million uncached input tokens and 1 million output tokens, using each provider's published short-context rates. Equal prices share a rank. [Ofox](https://ofox.ai/models?utm_source=github&utm_medium=referral&utm_campaign=gpt_api_price_ranking&utm_content=readme) publishes the comparison and appears in it. An active Ofox sale rate is labeled where used.
 
 Use **Suggest a price or correction** to submit a public GitHub issue with the provider's pricing URL and the relevant rates.
 
