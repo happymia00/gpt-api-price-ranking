@@ -1,0 +1,689 @@
+{
+  "version": 1,
+  "data": [
+    {
+      "id": "gpt-6.2-sol",
+      "type": "文本",
+      "now": [
+        1.7,
+        8.5
+      ],
+      "ownUrl": "https://ofox.ai/promo/gpt-api-december-2026",
+      "ownCheckedAt": "2026-12-14T02:00:06.364Z",
+      "ownRegular": {
+        "rates": [
+          2,
+          10
+        ],
+        "checkedAt": "2026-12-14T02:00:06.364Z"
+      },
+      "quotes": [
+        [
+          "APIKO",
+          0.1125,
+          0.5625,
+          "https://apiko.app/models/gpt-6.2-sol",
+          "Paid API: max 32K output tokens per request. Input above 272K tokens costs more per request.",
+          "直接报价",
+          "2026-12-14T02:00:04.817Z",
+          null,
+          "32K max out · >272K in costs more"
+        ],
+        [
+          "Zurelay",
+          0.5,
+          2.5,
+          "https://zurelay.com/models/gpt-6.2-sol",
+          "Minimum prepaid top-up is $10. Input above 272K tokens costs more per request.",
+          "直接报价",
+          "2026-12-14T02:00:05.732Z",
+          null,
+          "$10 min. top-up · >272K in costs more"
+        ],
+        [
+          "APIPool",
+          1.6,
+          8,
+          "https://app.apipool.dev/models/gpt-6.2-sol?group=official",
+          "Official Group",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "CometAPI",
+          1.6,
+          8,
+          "https://www.cometapi.com/pricing/",
+          "官网 pricing 数据：短上下文价 × 渠道系数",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "PoYo.ai",
+          1.6,
+          8,
+          "https://poyo.ai/hub/gpt-6-2-api-pricing",
+          "Standard published rates at $0.005 per prepaid credit.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "EvoLink",
+          1.761,
+          8.8,
+          "https://evolink.ai/gpt-6-2-sol",
+          "Public default rates up to 272K prompt tokens. Account rates may differ.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "AIHubMix",
+          2,
+          10,
+          "https://aihubmix.com/api/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "AIsa",
+          2,
+          10,
+          "https://aisa.one/catalog/models/gpt-6.2-sol",
+          "USD rates published by AIsa, billed against the AIsa account balance.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Amazon Bedrock",
+          2,
+          10,
+          "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-sol.html",
+          "Standard Global Cross-Region Inference (CRIS), up to 272K input tokens per request. In-Region and Geo rates differ.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "APIYI",
+          2,
+          10,
+          "https://api.apiyi.com/api/pricing",
+          "Provider catalog default group only.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "AvalAI",
+          2,
+          10,
+          "https://api.avalai.ir/public/models",
+          "Public model catalog entry without a minimum service tier.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "CrazyRouter",
+          2,
+          10,
+          "https://crazyrouter.com/api/pricing",
+          "Current default group from the provider billing catalog. Short-context rates.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "GreatRouter",
+          2,
+          10,
+          "https://www.greatrouter.com/en/models/gpt-6-2-sol",
+          "Published base rate in USD. Where tiered, this is the short-context rate. Account discounts may differ.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Kilo Gateway",
+          2,
+          10,
+          "https://api.kilo.ai/api/gateway/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "LaoZhang API",
+          2,
+          10,
+          "https://api.laozhang.ai/api/pricing",
+          "Provider catalog default group only.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "LLM Gateway",
+          2,
+          10,
+          "https://api.llmgateway.io/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "NanoGPT",
+          2,
+          10,
+          "https://nano-gpt.com/models/text/openai/gpt-6.2-sol",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OpenAI",
+          2,
+          10,
+          "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+          "Official on-demand text rate. Context and account terms can affect the bill.",
+          "直接报价",
+          "2026-12-14T02:00:04.793Z",
+          null,
+          null
+        ],
+        [
+          "OpenCode",
+          2,
+          10,
+          "https://opencode.ai/zen/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OpenRouter",
+          2,
+          10,
+          "https://openrouter.ai/openai/gpt-6.2-sol",
+          "模型目录展示价；未计充值费用",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OrcaRouter",
+          2,
+          10,
+          "https://api.orcarouter.ai/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Vercel AI Gateway",
+          2,
+          10,
+          "https://vercel.com/ai-gateway/models/openai/gpt-6.2-sol",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "ZenMux",
+          2,
+          10,
+          "https://zenmux.ai/api/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Requesty",
+          2.1,
+          10.5,
+          "https://router.requesty.ai/v1/models",
+          "Managed pay-as-you-go rates include the 5% markup published at requesty.ai/pricing.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ]
+      ]
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "type": "文本",
+      "now": [
+        6.8,
+        34
+      ],
+      "ownUrl": "https://ofox.ai/promo/gpt-api-december-2026",
+      "ownCheckedAt": "2026-12-14T02:00:06.364Z",
+      "ownRegular": {
+        "rates": [
+          8,
+          40
+        ],
+        "checkedAt": "2026-12-14T02:00:06.364Z"
+      },
+      "quotes": [
+        [
+          "APIKO",
+          0.45,
+          2.25,
+          "https://apiko.app/models/gpt-6.2-astra",
+          "Paid API: max 32K output tokens per request. Input above 272K tokens costs more per request.",
+          "直接报价",
+          "2026-12-14T02:00:04.936Z",
+          null,
+          "32K max out · >272K in costs more"
+        ],
+        [
+          "Zurelay",
+          2,
+          10,
+          "https://zurelay.com/models/gpt-6.2-astra",
+          "Minimum prepaid top-up is $10. Input above 272K tokens costs more per request.",
+          "直接报价",
+          "2026-12-14T02:00:05.739Z",
+          null,
+          "$10 min. top-up · >272K in costs more"
+        ],
+        [
+          "APIPool",
+          6.4,
+          32,
+          "https://app.apipool.dev/models/gpt-6.2-astra?group=official",
+          "Official Group",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "CometAPI",
+          6.4,
+          32,
+          "https://www.cometapi.com/pricing/",
+          "官网 pricing 数据：短上下文价 × 渠道系数",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "PoYo.ai",
+          6.4,
+          32,
+          "https://poyo.ai/hub/gpt-6-2-api-pricing",
+          "Standard published rates at $0.005 per prepaid credit.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "EvoLink",
+          7.042,
+          35.2,
+          "https://evolink.ai/gpt-6-2-astra",
+          "Public default rates up to 272K prompt tokens. Account rates may differ.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "AIHubMix",
+          8,
+          40,
+          "https://aihubmix.com/api/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "AIsa",
+          8,
+          40,
+          "https://aisa.one/catalog/models/gpt-6.2-astra",
+          "USD rates published by AIsa, billed against the AIsa account balance.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Amazon Bedrock",
+          8,
+          40,
+          "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-astra.html",
+          "Standard Global Cross-Region Inference (CRIS), up to 272K input tokens per request. In-Region and Geo rates differ.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "APIYI",
+          8,
+          40,
+          "https://api.apiyi.com/api/pricing",
+          "Provider catalog default group only.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "CrazyRouter",
+          8,
+          40,
+          "https://crazyrouter.com/api/pricing",
+          "Current default group from the provider billing catalog. Short-context rates.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "GreatRouter",
+          8,
+          40,
+          "https://www.greatrouter.com/en/models/gpt-6-2-astra",
+          "Published base rate in USD. Where tiered, this is the short-context rate. Account discounts may differ.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Kilo Gateway",
+          8,
+          40,
+          "https://api.kilo.ai/api/gateway/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "LaoZhang API",
+          8,
+          40,
+          "https://api.laozhang.ai/api/pricing",
+          "Provider catalog default group only.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "LLM Gateway",
+          8,
+          40,
+          "https://api.llmgateway.io/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "NanoGPT",
+          8,
+          40,
+          "https://nano-gpt.com/models/text/openai/gpt-6.2-astra",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OpenAI",
+          8,
+          40,
+          "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+          "Official on-demand text rate. Context and account terms can affect the bill.",
+          "直接报价",
+          "2026-12-14T02:00:04.788Z",
+          null,
+          null
+        ],
+        [
+          "OpenCode",
+          8,
+          40,
+          "https://opencode.ai/zen/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OpenRouter",
+          8,
+          40,
+          "https://openrouter.ai/openai/gpt-6.2-astra",
+          "模型目录展示价；未计充值费用",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OrcaRouter",
+          8,
+          40,
+          "https://api.orcarouter.ai/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Vercel AI Gateway",
+          8,
+          40,
+          "https://vercel.com/ai-gateway/models/openai/gpt-6.2-astra",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "ZenMux",
+          8,
+          40,
+          "https://zenmux.ai/api/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Requesty",
+          8.4,
+          42,
+          "https://router.requesty.ai/v1/models",
+          "Managed pay-as-you-go rates include the 5% markup published at requesty.ai/pricing.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ]
+      ]
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "type": "文本",
+      "now": [
+        0.6375,
+        3.825
+      ],
+      "ownUrl": "https://ofox.ai/promo/gpt-api-december-2026",
+      "ownCheckedAt": "2026-12-14T02:00:06.364Z",
+      "ownRegular": {
+        "rates": [
+          0.75,
+          4.5
+        ],
+        "checkedAt": "2026-12-14T02:00:06.364Z"
+      },
+      "quotes": [
+        [
+          "APIPool",
+          0.6,
+          3.6,
+          "https://app.apipool.dev/models/gpt-5.4-mini?group=official",
+          "Official Group",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "CometAPI",
+          0.6,
+          3.6,
+          "https://www.cometapi.com/pricing/",
+          "官网 pricing 数据：短上下文价 × 渠道系数",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "CrazyRouter",
+          0.6,
+          3.6,
+          "https://crazyrouter.com/api/pricing",
+          "Current default group from the provider billing catalog. Short-context rates.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Routeway",
+          0.71,
+          4.28,
+          "https://api.routeway.ai/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "AIHubMix",
+          0.75,
+          4.5,
+          "https://aihubmix.com/api/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "AIsa",
+          0.75,
+          4.5,
+          "https://aisa.one/catalog/models/gpt-5.4-mini",
+          "USD rates published by AIsa, billed against the AIsa account balance.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "APIYI",
+          0.75,
+          4.5,
+          "https://api.apiyi.com/api/pricing",
+          "Provider catalog default group only.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "AvalAI",
+          0.75,
+          4.5,
+          "https://api.avalai.ir/public/models",
+          "Public model catalog entry without a minimum service tier.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "GreatRouter",
+          0.75,
+          4.5,
+          "https://www.greatrouter.com/en/models/gpt-5-4-mini",
+          "Published base rate in USD. Where tiered, this is the short-context rate. Account discounts may differ.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Kilo Gateway",
+          0.75,
+          4.5,
+          "https://api.kilo.ai/api/gateway/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "LaoZhang API",
+          0.75,
+          4.5,
+          "https://api.laozhang.ai/api/pricing",
+          "Provider catalog default group only.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "LLM Gateway",
+          0.75,
+          4.5,
+          "https://api.llmgateway.io/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "NanoGPT",
+          0.75,
+          4.5,
+          "https://nano-gpt.com/models/text/openai/gpt-5.4-mini",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OpenAI",
+          0.75,
+          4.5,
+          "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+          "Official on-demand text rate. Context and account terms can affect the bill.",
+          "直接报价",
+          "2026-12-14T02:00:04.794Z",
+          null,
+          null
+        ],
+        [
+          "OpenCode",
+          0.75,
+          4.5,
+          "https://opencode.ai/zen/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OpenRouter",
+          0.75,
+          4.5,
+          "https://openrouter.ai/openai/gpt-5.4-mini",
+          "模型目录展示价；未计充值费用",
+          "直接报价",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "OrcaRouter",
+          0.75,
+          4.5,
+          "https://api.orcarouter.ai/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Vercel AI Gateway",
+          0.75,
+          4.5,
+          "https://vercel.com/ai-gateway/models/openai/gpt-5.4-mini",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "ZenMux",
+          0.75,
+          4.5,
+          "https://zenmux.ai/api/v1/models",
+          "Standard text rates from the provider catalog.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "Requesty",
+          0.7875,
+          4.725,
+          "https://router.requesty.ai/v1/models",
+          "Managed pay-as-you-go rates include the 5% markup published at requesty.ai/pricing.",
+          "Provider listing",
+          "2026-12-14T02:00:06.364Z"
+        ],
+        [
+          "APIKO",
+          0.92214,
+          5.53,
+          "https://apiko.app/models/gpt-5.4-mini",
+          "当前型号",
+          "直接报价"
+        ]
+      ]
+    }
+  ],
+  "checkedAt": "2026-12-14T02:00:06.364Z",
+  "attemptedAt": "2026-12-14T02:00:06.367Z"
+}

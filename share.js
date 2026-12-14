@@ -24,3 +24,15 @@ button.addEventListener("click", async () => {
     field.select();
   }
 });
+
+function revealQuote(hash) {
+  if (!/^#quote-\d+$/.test(hash)) return;
+  const details = document.getElementById(hash.slice(1))?.querySelector("details");
+  if (details) details.open = true;
+}
+
+document.querySelectorAll(".quote-link, .ofox-quote").forEach(link => {
+  link.addEventListener("click", () => revealQuote(link.hash));
+});
+window.addEventListener("hashchange", () => revealQuote(location.hash));
+revealQuote(location.hash);
