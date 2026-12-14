@@ -15,3 +15,13 @@ GitHub Actions checks public provider sources on a daily schedule set for 10:37 
 The refresh starts with the checked-in snapshot and merges in newer quotes from the site's previously published [price snapshot](https://happymia00.github.io/gpt-api-price-ranking/prices.json). A failed check keeps the last successful rate and date. Price readers in `scripts/prices/` use public catalogs and model pages. The build creates the HTML, the snapshot and the social cards together.
 
 Run `npm ci` with Node.js 22 or newer. Use `node scripts/build.mjs` to preview the checked-in data, or `node scripts/build.mjs --refresh` to run a public-source check and build to `dist/`.
+
+## Ranking analytics
+
+The ranking sends three events to Ofox's existing GA4 property. Filter reporting by hostname `happymia00.github.io` and the `ranking_` event names:
+
+- `ranking_visit`: the selected model page loaded. Use total users for visitors and event count for loads.
+- `ranking_share`: the native share sheet accepted the share, or the ranking link was copied.
+- `ranking_ofox_click`: a click on **View on Ofox** or on Ofox's original quote when it opens the Ofox website.
+
+Model pages use their model ID as `item_id`. Ofox destination links keep their existing UTM parameters. The ranking has no public counter and does not send the standard `page_view` event.

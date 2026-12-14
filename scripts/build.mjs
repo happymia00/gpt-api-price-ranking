@@ -6,6 +6,7 @@ import { loadPrices, models, origin, rankedModel } from "./prices/snapshot.mjs";
 
 const usage = "3M uncached input + 1M output";
 const workload = `${usage} · USD`;
+const measurementId = "G-2EDM9GMEK3";
 const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[c]);
@@ -66,7 +67,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
       <a class="quote-link" href="#quote-${index}" aria-label="View quote for ${escape(row.provider)}" aria-describedby="rank-${index} quote-cost-${index}${row.short ? ` quote-context-${index}` : ""}">
         <span class="rank" id="rank-${index}"><span class="visually-hidden">Rank </span>${row.rank}</span>
         <span class="provider"><strong>${escape(row.provider)}</strong>
-          ${row.short ? `<small id="quote-context-${index}">${escape(row.short)}</small>` : ""}
+          ${row.short ? `<span class="quote-conditions" id="quote-context-${index}">${row.short.split(" · ").map(condition => `<span>${escape(condition)}</span>`).join(" ")}</span>` : ""}
         </span>
         <span class="cost"><strong id="quote-cost-${index}">${money(row.value)}</strong><small class="view">View quote</small></span>
       </a>
@@ -75,8 +76,9 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
     const stale = older(row.checkedAt, data.attemptedAt);
     const details = [row.terms, stale ? "Kept from an earlier successful check." : ""].filter(Boolean);
     const source = row.provider === "Ofox" ? ofoxReferral(row.source, `${id}_original_quote`) : row.source;
+    const tracksOfox = row.provider === "Ofox" && URL.parse(source)?.origin === "https://ofox.ai";
     const link = source?.startsWith("https://")
-      ? `<a href="${escape(source)}" aria-label="Original quote from ${escape(row.provider)}">Original quote</a>` : "Source unavailable";
+      ? `<a href="${escape(source)}"${tracksOfox ? ' data-ofox-entry="original_quote"' : ""} aria-label="Original quote from ${escape(row.provider)}">Original quote</a>` : "Source unavailable";
     return `<tr id="quote-${index}" role="row">
       <td role="cell" class="place">${row.rank}</td>
       <th role="rowheader" scope="row" class="provider">${escape(row.provider)}</th>
@@ -88,6 +90,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
           <summary>Quote details</summary>
           ${details.map(term => `<p>${escape(term)}</p>`).join("")}
           <p class="quote-date">${row.checkedAt ? "Checked " : ""}${checked(row.checkedAt)}</p>
+          <a class="back-to-top-three" href="#lowest">Back to top 3</a>
         </details>
       </td>
     </tr>`;
@@ -114,8 +117,9 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   <meta name="twitter:description" content="${escape(socialDescription)}">
   <meta name="twitter:image" content="${escape(image)}">
   <meta name="twitter:image:alt" content="${escape(socialAlt)}">
-  <link rel="stylesheet" href="${assets}ranking.css?v=2">
-  <script src="${assets}share.js" defer></script>
+  <link rel="stylesheet" href="${assets}ranking.css?v=3">
+  <script src="${assets}analytics.js" data-measurement-id="${measurementId}" data-model="${escape(id)}" defer></script>
+  <script src="${assets}share.js?v=2" defer></script>
 </head>
 <body>
 <main>
@@ -131,14 +135,14 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   <nav class="models" aria-label="Models">${nav}</nav>
   <section class="ranking" aria-labelledby="lowest">
     <div class="ranking-head">
-      <div><h2 id="lowest">${ties > 1 ? `${ties} tied for lowest` : "Lowest quotes"}</h2>
+      <div><h2 id="lowest" tabindex="-1">${ties > 1 ? `${ties} tied for lowest` : "Lowest quotes"}</h2>
       <p>${usage} · USD</p></div>
       <a class="all" href="#all-quotes">All ${data.rows.length} quotes</a>
     </div>
     <ol class="leaders">${cards}</ol>
     ${tieNote ? `<p class="tie-note"><a href="#all-quotes">${escape(tieNote)}</a></p>` : ""}
     <div class="price-references" aria-label="Ofox and OpenAI benchmark prices">
-      ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span><b>Ofox</b> <small>#${ofox.row.rank}${ofox.row.sale ? " · Sale" : ""}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" href="${escape(ofoxModel)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
+      ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span><b>Ofox</b> <small>#${ofox.row.rank}${ofox.row.sale ? " · Sale" : ""}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" data-ofox-entry="model_page" href="${escape(ofoxModel)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
       ${official ? `<a class="reference official-reference" href="${escape(official.source)}"><span>OpenAI list price ↗</span><strong class="number">${money(official.value)}</strong></a>` : ""}
     </div>
     <details class="checked">
@@ -172,7 +176,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
 const snapshot = await loadPrices({refreshNow:process.argv.includes("--refresh")});
 const data = models.map(([id]) => rankedModel(snapshot.data.find(row => row.id === id), snapshot.attemptedAt));
 await mkdir("dist/social", {recursive:true});
-await Promise.all(["ranking.css", "share.js", "social.png"].map(file => copyFile(file, join("dist", file))));
+await Promise.all(["ranking.css", "share.js", "analytics.js", "social.png"].map(file => copyFile(file, join("dist", file))));
 await Promise.all(models.map(async (model, index) => {
   const [id, label, path] = model;
   const { rows, checkedAt } = data[index];

@@ -9,6 +9,7 @@ button.addEventListener("click", async () => {
   try {
     if (navigator.share) {
       await navigator.share({title, text, url});
+      window.trackRankingEvent?.("ranking_share", {method:"native"});
       return;
     }
   } catch (error) {
@@ -17,6 +18,7 @@ button.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(url);
     status.textContent = "Link copied.";
+    window.trackRankingEvent?.("ranking_share", {method:"copy_link"});
   } catch {
     field.value = url;
     field.hidden = false;
@@ -24,6 +26,7 @@ button.addEventListener("click", async () => {
     field.select();
   }
 });
+field.addEventListener("copy", () => window.trackRankingEvent?.("ranking_share", {method:"copy_link"}));
 
 function revealQuote(hash) {
   if (!/^#quote-\d+$/.test(hash)) return;
