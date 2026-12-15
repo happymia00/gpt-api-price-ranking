@@ -21,6 +21,9 @@ const cardDate = new Intl.DateTimeFormat("en-SG", {
   dateStyle: "medium", timeZone: "Asia/Singapore",
 });
 const day = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Singapore"});
+const clock = new Intl.DateTimeFormat("en-SG", {
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Singapore",
+});
 
 function checked(when) {
   if (!when || !Number.isFinite(Date.parse(when))) return "Check date unavailable";
@@ -59,7 +62,10 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   const socialDescription = [topQuotes, tieNote, ofoxQuote, workload].filter(Boolean).join(". ") + ".";
   const socialNotes = leaders.filter(row => row.note).map(row => `${row.provider} ${row.note.short}.`).join(" ");
   const socialAlt = [`${label}.`, socialDescription, socialNotes, `Checked ${cardDate.format(new Date(data.checkedAt))} SGT.`].filter(Boolean).join(" ");
-  const olderCount = data.rows.filter(row => !row.checkedAt || older(row.checkedAt, data.attemptedAt)).length;
+  const olderCount = data.rows.filter(row => older(row.checkedAt, data.attemptedAt)).length;
+  const undatedCount = data.rows.filter(row => !row.checkedAt).length;
+  const checkedCount = data.rows.length - olderCount - undatedCount;
+  const lastCheck = new Date(data.checkedAt);
   const nav = models.map(([modelId, name, href]) =>
     `<a href="${escape(assets + href)}"${modelId === id ? ' aria-current="page"' : ""}>${escape(name)}</a>`).join("");
   const cards = leaders.map((row, index) =>
@@ -117,7 +123,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   <meta name="twitter:description" content="${escape(socialDescription)}">
   <meta name="twitter:image" content="${escape(image)}">
   <meta name="twitter:image:alt" content="${escape(socialAlt)}">
-  <link rel="stylesheet" href="${assets}ranking.css?v=3">
+  <link rel="stylesheet" href="${assets}ranking.css?v=4">
   <script src="${assets}analytics.js" data-measurement-id="${measurementId}" data-model="${escape(id)}" defer></script>
   <script src="${assets}share.js?v=2" defer></script>
 </head>
@@ -133,6 +139,23 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
     </div>
   </header>
   <nav class="models" aria-label="Models">${nav}</nav>
+  <details class="price-check">
+    <summary>
+      <span class="check-label"><strong>Daily price check</strong><small>Last successful check</small></span>
+      <time class="check-time" datetime="${escape(data.checkedAt)}">
+        <strong>${escape(clock.format(lastCheck))}</strong>
+        <span><span>SGT</span><span>${escape(cardDate.format(lastCheck))}</span></span>
+      </time>
+      <span class="check-status">
+        <span class="check-coverage"><b>${checkedCount}/${data.rows.length}</b> quotes checked</span>
+        <span class="check-action">Check details</span>
+      </span>
+    </summary>
+    <div class="check-details">
+      <p>We verified ${checkedCount} of ${data.rows.length} listed quotes on the latest check date. ${olderCount ? `${olderCount} kept their earlier check date. ` : ""}${undatedCount ? `${undatedCount} have no recorded check date.` : ""}</p>
+      <p>Latest check attempt ${checked(data.attemptedAt)}. <a href="${assets}prices.json">View price snapshot</a></p>
+    </div>
+  </details>
   <section class="ranking" aria-labelledby="lowest">
     <div class="ranking-head">
       <div><h2 id="lowest" tabindex="-1">${ties > 1 ? `${ties} tied for lowest` : "Lowest quotes"}</h2>
@@ -145,11 +168,6 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
       ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span><b>Ofox</b> <small>#${ofox.row.rank}${ofox.row.sale ? " · Sale" : ""}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" data-ofox-entry="model_page" href="${escape(ofoxModel)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
       ${official ? `<a class="reference official-reference" href="${escape(official.source)}"><span>OpenAI list price ↗</span><strong class="number">${money(official.value)}</strong></a>` : ""}
     </div>
-    <details class="checked">
-      <summary>Last price check <b>${checked(data.checkedAt)}</b></summary>
-      <p>Checked daily. ${olderCount ? `${olderCount} of ${data.rows.length} quotes have an earlier or unavailable check date. ` : ""}Original quotes are linked below.</p>
-      <p>Latest check attempt ${checked(data.attemptedAt)}. <a href="${assets}prices.json">Price snapshot</a></p>
-    </details>
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
     <div class="quotes-heading">
