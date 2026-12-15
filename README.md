@@ -24,4 +24,6 @@ The ranking sends three events to Ofox's existing GA4 property. Filter reporting
 - `ranking_share`: the native share sheet accepted the share, or the ranking link was copied.
 - `ranking_ofox_click`: a click on **View on Ofox** or on Ofox's original quote when it opens the Ofox website.
 
-Model pages use their model ID as `item_id`. Ofox destination links keep their existing UTM parameters. The ranking has no public counter and does not send the standard `page_view` event.
+Model pages use their model ID as `item_id`. Ofox destination links keep their existing UTM parameters. The ranking does not send the standard `page_view` event.
+
+The public page view total is the count of GA4 `ranking_visit` events on the three production model paths in `data/ranking-views.json`. Use complete Singapore calendar days starting December 15, 2026 and exclude QA paths, campaigns, and verification traffic. Export only the aggregate count and its date range. The page shows “Collecting data” until the first validated total is available.

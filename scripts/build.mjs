@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, copyFile, writeFile } from "node:fs/promises";
+import { mkdir, copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cardHeight, cardWidth, renderShareCard } from "./share-card.mjs";
 import { loadPrices, models, origin, rankedModel } from "./prices/snapshot.mjs";
@@ -45,7 +45,7 @@ function ofoxReferral(href, content) {
   return url.href;
 }
 
-function render(model, data, { leaders, ofox, tieNote, image }) {
+function render(model, data, { leaders, ofox, tieNote, image, views }) {
   const [id, label, path] = model;
   const url = origin + path;
   const assets = path ? "../" : "./";
@@ -123,7 +123,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
   <meta name="twitter:description" content="${escape(socialDescription)}">
   <meta name="twitter:image" content="${escape(image)}">
   <meta name="twitter:image:alt" content="${escape(socialAlt)}">
-  <link rel="stylesheet" href="${assets}ranking.css?v=4">
+  <link rel="stylesheet" href="${assets}ranking.css?v=5">
   <script src="${assets}analytics.js" data-measurement-id="${measurementId}" data-model="${escape(id)}" defer></script>
   <script src="${assets}share.js?v=2" defer></script>
 </head>
@@ -168,6 +168,7 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
       ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span><b>Ofox</b> <small>#${ofox.row.rank}${ofox.row.sale ? " · Sale" : ""}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" data-ofox-entry="model_page" href="${escape(ofoxModel)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
       ${official ? `<a class="reference official-reference" href="${escape(official.source)}"><span>OpenAI list price ↗</span><strong class="number">${money(official.value)}</strong></a>` : ""}
     </div>
+    <p class="ranking-views">Ranking page views ${views ? `<b>${escape(views.count)}</b> · ${escape(views.period)} SGT` : "· Collecting data"}</p>
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
     <div class="quotes-heading">
@@ -191,6 +192,15 @@ function render(model, data, { leaders, ofox, tieNote, image }) {
 </html>`;
 }
 
+const audience = JSON.parse(await readFile(new URL("../data/ranking-views.json", import.meta.url), "utf8"));
+const views = Number.isSafeInteger(audience.pageViews) && audience.pageViews >= 0 &&
+    /^\d{4}-\d{2}-\d{2}$/.test(audience.from) && /^\d{4}-\d{2}-\d{2}$/.test(audience.through) &&
+    audience.through >= audience.from && Date.parse(audience.through) && Date.parse(audience.from)
+  ? {
+      count:new Intl.NumberFormat("en-US").format(audience.pageViews),
+      period:cardDate.formatRange(new Date(audience.from), new Date(audience.through)),
+    }
+  : null;
 const snapshot = await loadPrices({refreshNow:process.argv.includes("--refresh")});
 const data = models.map(([id]) => rankedModel(snapshot.data.find(row => row.id === id), snapshot.attemptedAt));
 await mkdir("dist/social", {recursive:true});
@@ -215,7 +225,7 @@ await Promise.all(models.map(async (model, index) => {
   await mkdir(folder, {recursive:true});
   await Promise.all([
     writeFile(join("dist", imagePath), png),
-    writeFile(join(folder, "index.html"), render(model, data[index], { leaders, ofox, tieNote, image })),
+    writeFile(join(folder, "index.html"), render(model, data[index], { leaders, ofox, tieNote, image, views })),
   ]);
 }));
 await writeFile("dist/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

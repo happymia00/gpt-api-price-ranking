@@ -3,14 +3,14 @@ import { createCanvas } from "@napi-rs/canvas";
 export const cardWidth = 1200;
 export const cardHeight = 600;
 
-const page = "#0a0a0b";
-const surface = "#141416";
-const raised = "#1b1d1a";
-const ink = "#f2f2eb";
-const muted = "#b0b3ad";
-const line = "#353832";
-const accent = "#d8ff3e";
-const tint = "#202719";
+const page = "#121315";
+const surface = "#1b1d20";
+const raised = "#232527";
+const ink = "#deded6";
+const muted = "#a3a69e";
+const line = "#363936";
+const accent = "#a8b86a";
+const tint = "#252a20";
 
 export function renderShareCard({ model, leaders, ofox, workload, checkDate, tieNote, money }) {
   const canvas = createCanvas(cardWidth, cardHeight);
