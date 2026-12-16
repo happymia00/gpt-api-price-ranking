@@ -243,3 +243,10 @@ footer { margin-top: 14px; color: var(--muted); font-size: 13px; }
   .periods { font-size: 12px; margin: 0 0 5px; }
   .periods a { padding: 0 12px; }
 }
+.routes { margin-top: 10px; font-size: 13px; }
+.routes summary { padding: 10px 0; color: var(--accent); cursor: pointer; font-weight: 650; }
+.routes p { margin: 5px 0; color: var(--muted); max-width: 80ch; }
+.routes ul { list-style: none; padding: 0; margin: 12px 0 0; }
+.routes li { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.routes li span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.routes small { display: block; font-size: 12px; }

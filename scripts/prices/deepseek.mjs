@@ -20,6 +20,9 @@ const sources = [
   ["OrcaRouter", "https://api.orcarouter.ai/v1/models"],
   ["LLM Gateway", "https://api.llmgateway.io/v1/models"],
   ["Kilo Gateway", "https://api.kilo.ai/api/gateway/models"],
+  ["Novita", "https://api.novita.ai/v3/openai/models"],
+  ["NanoGPT", "https://nano-gpt.com/api/v1/models?detailed=true"],
+  ["Requesty", "https://router.requesty.ai/v1/models"],
   ["DeepSeek", docs],
 ];
 
@@ -40,14 +43,56 @@ function officialRates(html, id) {
   return { Peak: [input[0], output[0]], "Off-peak": [input[1], output[1]] };
 }
 
-function catalogRates(rows, id) {
+function perMillion(pair, factor = 1e6) {
+  return pair.map(value => Number((Number(value) * factor).toPrecision(10)));
+}
+
+function catalogRates(rows, id, provider) {
   const row = rows.find(item => !item.is_deprecated &&
     (item.id === "deepseek/" + id || item.id === id));
   const p = row?.pricing;
   if (!p) return null;
-  const rates = [p.input ?? p.prompt, p.output ?? p.completion]
-    .map(value => Number((Number(value) * 1e6).toPrecision(10)));
+  let rates;
+  if (provider === "Novita") {
+    rates = [p.prompt?.price_per_m_decimal, p.completion?.price_per_m_decimal].map(Number);
+  } else if (provider === "NanoGPT") {
+    if (p.unit !== "per_million_tokens" || p.currency !== "USD") return null;
+    rates = [p.prompt, p.completion].map(Number);
+  } else if (provider === "Requesty") {
+    if (row.id !== "deepseek/" + id) return null;
+    rates = perMillion([row.input_price, row.output_price], 1.05e6);
+  } else {
+    rates = perMillion([p.input ?? p.prompt, p.output ?? p.completion]);
+  }
   return { Peak: rates, "Off-peak": rates };
+}
+
+async function loadRoutes(id, seed, saved) {
+  const model = "deepseek/" + id;
+  const source = "https://openrouter.ai/api/v1/models/" + model + "/endpoints";
+  const data = await fetchText(source).then(text => JSON.parse(text).data).catch(() => null);
+  const providers = new Map();
+  const checkedAt = new Date().toISOString();
+  if (data?.id === model && Array.isArray(data.endpoints)) {
+    for (const row of data.endpoints) {
+      if (row.model_id !== model || row.status !== 0 || !row.provider_name || !row.tag) continue;
+      if (row.service_tier || /spot|batch|flex/i.test(row.tag)) continue;
+      const [input, output] = perMillion([row.pricing?.prompt, row.pricing?.completion]);
+      if (![input, output].every(v => Number.isFinite(v) && v > 0)) continue;
+      const value = Number((3 * input + output).toFixed(9));
+      const provider = row.provider_name;
+      if (providers.has(provider) && providers.get(provider).value <= value) continue;
+      providers.set(provider, { provider, input, output, value, tag: row.tag, quantization: row.quantization });
+    }
+  }
+  if (providers.size) {
+    const rows = [...providers.values()].sort((a,b) => a.value - b.value || a.provider.localeCompare(b.provider));
+    return { id, source, checkedAt, rows };
+  }
+  const previous = [saved, seed].flatMap(snapshot => snapshot?.routes ?? [])
+    .filter(item => item.id === id && item.source === source)
+    .sort((a,b) => Date.parse(b.checkedAt) - Date.parse(a.checkedAt))[0];
+  return previous ? { ...previous, retained: true } : null;
 }
 
 export async function loadDeepSeek(refresh) {
@@ -63,7 +108,7 @@ export async function loadDeepSeek(refresh) {
     const body = await fetchText(source).then(text => source === docs ? text : JSON.parse(text).data)
       .catch(() => null);
     for (const [id] of releases) {
-      const rates = !body ? null : source === docs ? officialRates(body, id) : catalogRates(body, id);
+      const rates = !body ? null : source === docs ? officialRates(body, id) : catalogRates(body, id, provider);
       if (rates && Object.values(rates).flat().every(v => Number.isFinite(v) && v > 0)) {
         quotes.push({ id, provider, source, rates, checkedAt: new Date().toISOString() });
       } else {
@@ -75,16 +120,19 @@ export async function loadDeepSeek(refresh) {
       }
     }
   }));
-  return { attemptedAt: new Date().toISOString(), quotes };
+  const routes = await Promise.all(releases.map(([id]) => loadRoutes(id, seed, saved)));
+  return { attemptedAt: new Date().toISOString(), quotes, routes: routes.filter(Boolean) };
 }
 
 export function deepRanking(snapshot, [id, , , period]) {
   const rows = snapshot.quotes.filter(q => q.id === id).map(q => {
     const [input, output] = q.rates[period];
     const direct = q.provider === "DeepSeek";
-    const terms = direct ? period + " direct rate for " + id + "." :
+    const terms = q.provider === "Requesty" ? "DeepSeek route with the 5% managed pricing markup included." :
+      direct ? period + " direct rate for " + id + "." :
       "Published catalog rate for " + id + ". Provider terms may vary.";
-    return { ...q, input, output, terms, short: direct ? period + " rate" : "",
+    const short = [direct && period + " rate", q.retained && "Earlier quote"].filter(Boolean).join(" · ");
+    return { ...q, input, output, terms, short,
       value: Number((3 * input + output).toFixed(9)) };
   }).sort((a,b) => a.value - b.value || a.provider.localeCompare(b.provider));
   const official = rows.find(row => row.provider === "DeepSeek");
@@ -92,6 +140,6 @@ export function deepRanking(snapshot, [id, , , period]) {
   rows.forEach((row,i) => {
     row.rank = i && row.value === rows[i-1].value ? rows[i-1].rank : i + 1;
   });
-  return { rows, official, attemptedAt: snapshot.attemptedAt,
+  return { rows, official, routes: snapshot.routes?.find(item => item.id === id), attemptedAt: snapshot.attemptedAt,
     checkedAt: rows.map(row => row.checkedAt).sort().at(-1) };
 }

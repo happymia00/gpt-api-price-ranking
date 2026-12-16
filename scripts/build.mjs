@@ -46,6 +46,21 @@ function ofoxReferral(href, content) {
   return url.href;
 }
 
+function routeList(routes) {
+  if (!routes?.rows.length) return "";
+  const items = routes.rows.map(row => `
+    <li>
+      <span><b>${escape(row.provider)}</b><small>${escape(row.tag)} · ${escape(row.quantization || "Precision unspecified")}</small></span>
+      <span><b>${money(row.value)}</b><small>${money(row.input)} in / ${money(row.output)} out</small></span>
+    </li>`).join("");
+  return `<details class="routes">
+    <summary>${routes.rows.length} providers via OpenRouter · from ${money(routes.rows[0].value)}</summary>
+    <p>Lowest standard route per provider for the same workload. Input and output rates are per million tokens. These prices require routing through OpenRouter.</p>
+    <p>${routes.retained ? "Earlier check" : "Checked"} ${checked(routes.checkedAt)} · <a href="${escape(routes.source)}">Original route prices</a></p>
+    <ul>${items}</ul>
+  </details>`;
+}
+
 function render(model, data, { leaders, ofox, tieNote, image, views }) {
   const [id, label, path, period] = model;
   const deep = Boolean(period);
@@ -131,7 +146,7 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
   <meta name="twitter:description" content="${escape(socialDescription)}">
   <meta name="twitter:image" content="${escape(image)}">
   <meta name="twitter:image:alt" content="${escape(socialAlt)}">
-  <link rel="stylesheet" href="${assets}ranking.css?v=6">
+  <link rel="stylesheet" href="${assets}ranking.css?v=7">
   <script src="${assets}analytics.js" data-measurement-id="${measurementId}" data-model="${escape(id)}" defer></script>
   <script src="${assets}share.js?v=2" defer></script>
 </head>
@@ -178,6 +193,7 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
       ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span><b>Ofox</b> <small>#${ofox.row.rank}${ofox.row.sale ? " · Sale" : ""}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" data-ofox-entry="model_page" href="${escape(ofoxModel)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
       ${official ? `<a class="reference official-reference" href="${escape(official.source)}"><span>${deep ? "DeepSeek " + period.toLowerCase() : "OpenAI list price"} ↗</span><strong class="number">${money(official.value)}</strong></a>` : ""}
     </div>
+    ${routeList(data.routes)}
     ${deep ? "" : `<p class="ranking-views">Ranking page views ${views ? `<b>${escape(views.count)}</b> · ${escape(views.period)} SGT` : "· Collecting data"}</p>`}
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
