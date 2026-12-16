@@ -9,10 +9,13 @@ const raised = "#232527";
 const ink = "#deded6";
 const muted = "#a3a69e";
 const line = "#363936";
-const accent = "#a8b86a";
-const tint = "#252a20";
+
+
 
 export function renderShareCard({ model, leaders, ofox, workload, checkDate, tieNote, money }) {
+  const deep = model.startsWith("DeepSeek");
+  const accent = deep ? "#8bb5ff" : "#a8b86a";
+  const tint = deep ? "#172c48" : "#252a20";
   const canvas = createCanvas(cardWidth, cardHeight);
   const ctx = canvas.getContext("2d");
   const left = 56;
@@ -38,13 +41,13 @@ export function renderShareCard({ model, leaders, ofox, workload, checkDate, tie
     }
   }
 
-  ctx.fillStyle = page;
+  ctx.fillStyle = deep ? "#101c30" : page;
   ctx.fillRect(0, 0, cardWidth, cardHeight);
   ctx.fillStyle = accent;
   ctx.fillRect(left, 28, 60, 3);
-  text("GPT API price ranking", left, 58, { size: 31, weight: 700 });
+  text(deep ? "DeepSeek API pricing" : "GPT API price ranking", left, 58, { size: 31, weight: 700 });
   text(`Checked ${checkDate}`, right, 58, { size: 28, color: muted, align: "right" });
-  text(model, left, 120, { size: 62, weight: 800 });
+  text(model, left, 120, { size: deep ? 52 : 62, weight: 800 });
   text(workload, left, 177, { size: 31, color: muted });
 
   leaders.forEach((row, index) => {

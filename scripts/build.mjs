@@ -1,3 +1,4 @@
+import { deepModels, deepRanking, loadDeepSeek } from "./prices/deepseek.mjs";
 import { createHash } from "node:crypto";
 import { mkdir, copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -46,14 +47,18 @@ function ofoxReferral(href, content) {
 }
 
 function render(model, data, { leaders, ofox, tieNote, image, views }) {
-  const [id, label, path] = model;
+  const [id, label, path, period] = model;
+  const deep = Boolean(period);
+  const brand = deep ? "DeepSeek" : "OpenAI";
+  const heading = deep ? "DeepSeek API Pricing" : "GPT API Price Ranking";
+  const snapshotFile = deep ? "deepseek.json" : "prices.json";
   const url = origin + path;
-  const assets = path ? "../" : "./";
+  const assets = "../".repeat(path.split("/").length - 1) || "./";
   const ties = data.rows.filter(row => row.rank === 1).length;
   const title = label + " API price ranking";
   const quoteForm = new URL("https://github.com/happymia00/gpt-api-price-ranking/issues/new");
   quoteForm.search = new URLSearchParams({ template: "price-quote.yml", title: `Price quote: ${label}`, model: label });
-  const ofoxModel = ofoxReferral(`https://ofox.ai/models/openai/${id}`, id);
+  const ofoxModel = ofoxReferral(`https://ofox.ai/models/${brand.toLowerCase()}/${id}`, id);
   const official = data.official?.source?.startsWith("https://") && Number.isFinite(data.official.value) ? data.official : null;
   const description = "Compare " + data.rows.length + " published " + label +
     " provider quotes for the same workload. See token rates, quote sources and check dates.";
@@ -62,12 +67,15 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
   const socialDescription = [topQuotes, tieNote, ofoxQuote, workload].filter(Boolean).join(". ") + ".";
   const socialNotes = leaders.filter(row => row.note).map(row => `${row.provider} ${row.note.short}.`).join(" ");
   const socialAlt = [`${label}.`, socialDescription, socialNotes, `Checked ${cardDate.format(new Date(data.checkedAt))} SGT.`].filter(Boolean).join(" ");
-  const olderCount = data.rows.filter(row => older(row.checkedAt, data.attemptedAt)).length;
+  const olderCount = data.rows.filter(row => row.retained || older(row.checkedAt, data.attemptedAt)).length;
   const undatedCount = data.rows.filter(row => !row.checkedAt).length;
   const checkedCount = data.rows.length - olderCount - undatedCount;
   const lastCheck = new Date(data.checkedAt);
-  const nav = models.map(([modelId, name, href]) =>
-    `<a href="${escape(assets + href)}"${modelId === id ? ' aria-current="page"' : ""}>${escape(name)}</a>`).join("");
+  const options = deep ? deepModels.filter(m => m[3] === period) : models;
+  const periods = deepModels.filter(m => m[0] === id).map(m =>
+    `<a href="${assets + m[2]}"${m[3] === period ? ' aria-current="page"' : ""}>${m[3]}</a>`).join("");
+  const nav = options.map(([modelId, name, href]) =>
+    `<a href="${escape(assets + href)}"${modelId === id ? ' aria-current="page"' : ""}>${escape(deep ? name.split(" · ")[0].slice(9) : name)}</a>`).join("");
   const cards = leaders.map((row, index) =>
     `<li${row.rank === 1 ? ' class="leader"' : ""}>
       <a class="quote-link" href="#quote-${index}" aria-label="View quote for ${escape(row.provider)}" aria-describedby="rank-${index} quote-cost-${index}${row.short ? ` quote-context-${index}` : ""}">
@@ -79,7 +87,7 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
       </a>
     </li>`).join("");
   const rows = data.rows.map((row, index) => {
-    const stale = older(row.checkedAt, data.attemptedAt);
+    const stale = row.retained || older(row.checkedAt, data.attemptedAt);
     const details = [row.terms, stale ? "Kept from an earlier successful check." : ""].filter(Boolean);
     const source = row.provider === "Ofox" ? ofoxReferral(row.source, `${id}_original_quote`) : row.source;
     const tracksOfox = row.provider === "Ofox" && URL.parse(source)?.origin === "https://ofox.ai";
@@ -106,7 +114,7 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escape(title)} | GPT API Price Ranking</title>
+  <title>${escape(title)} | ${heading}</title>
   <meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${escape(url)}">
   <meta property="og:type" content="website">
@@ -123,15 +131,15 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
   <meta name="twitter:description" content="${escape(socialDescription)}">
   <meta name="twitter:image" content="${escape(image)}">
   <meta name="twitter:image:alt" content="${escape(socialAlt)}">
-  <link rel="stylesheet" href="${assets}ranking.css?v=5">
+  <link rel="stylesheet" href="${assets}ranking.css?v=6">
   <script src="${assets}analytics.js" data-measurement-id="${measurementId}" data-model="${escape(id)}" defer></script>
   <script src="${assets}share.js?v=2" defer></script>
 </head>
-<body>
+<body class="${deep ? 'deepseek' : 'gpt'}">
 <main>
   <header class="page-head">
-    <h1>GPT API Price Ranking</h1>
-    <p>Published by <a href="#method">Ofox</a></p>
+    <h1>${heading}</h1>
+    <p>Published by <a href="#method">Ofox</a> · <a class="family" href="${assets}${deep ? "" : "deepseek/"}">${deep ? "GPT" : "DeepSeek"} ranking ↗</a></p>
     <div class="share-area">
       <button id="share-ranking" hidden data-url="${escape(url)}" data-title="${escape(title)}" data-text="${escape(socialDescription)}">Share</button>
       <input hidden id="share-url" aria-label="Copy ranking link" readonly>
@@ -139,6 +147,8 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
     </div>
   </header>
   <nav class="models" aria-label="Models">${nav}</nav>
+  ${deep ? `<div class="periods"><nav aria-label="DeepSeek direct pricing">${periods}</nav>
+    <details><summary>Peak hours (UTC)</summary><p>Mon–Fri 01:00–04:00 and 06:00–10:00 UTC. Other hours, weekends and Chinese public holidays are off-peak. Only DeepSeek direct changes with this switch. Other providers show their published catalog rates.</p></details></div>` : ""}
   <details class="price-check">
     <summary>
       <span class="check-label"><strong>Daily price check</strong><small>Last successful check</small></span>
@@ -153,7 +163,7 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
     </summary>
     <div class="check-details">
       <p>We verified ${checkedCount} of ${data.rows.length} listed quotes on the latest check date. ${olderCount ? `${olderCount} kept their earlier check date. ` : ""}${undatedCount ? `${undatedCount} have no recorded check date.` : ""}</p>
-      <p>Latest check attempt ${checked(data.attemptedAt)}. <a href="${assets}prices.json">View price snapshot</a></p>
+      <p>Latest check attempt ${checked(data.attemptedAt)}. <a href="${assets}${snapshotFile}">View price snapshot</a></p>
     </div>
   </details>
   <section class="ranking" aria-labelledby="lowest">
@@ -164,11 +174,11 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
     </div>
     <ol class="leaders">${cards}</ol>
     ${tieNote ? `<p class="tie-note"><a href="#all-quotes">${escape(tieNote)}</a></p>` : ""}
-    <div class="price-references" aria-label="Ofox and OpenAI benchmark prices">
+    <div class="price-references" aria-label="Ofox and ${brand} benchmark prices">
       ${ofox ? `<div class="reference ofox-reference"><a class="ofox-quote" href="#quote-${ofox.index}"><span><b>Ofox</b> <small>#${ofox.row.rank}${ofox.row.sale ? " · Sale" : ""}</small></span><strong class="number">${money(ofox.row.value)}</strong></a><a class="ofox-model" data-ofox-entry="model_page" href="${escape(ofoxModel)}">View on Ofox<span class="visually-hidden"> for ${escape(label)}</span></a></div>` : ""}
-      ${official ? `<a class="reference official-reference" href="${escape(official.source)}"><span>OpenAI list price ↗</span><strong class="number">${money(official.value)}</strong></a>` : ""}
+      ${official ? `<a class="reference official-reference" href="${escape(official.source)}"><span>${deep ? "DeepSeek " + period.toLowerCase() : "OpenAI list price"} ↗</span><strong class="number">${money(official.value)}</strong></a>` : ""}
     </div>
-    <p class="ranking-views">Ranking page views ${views ? `<b>${escape(views.count)}</b> · ${escape(views.period)} SGT` : "· Collecting data"}</p>
+    ${deep ? "" : `<p class="ranking-views">Ranking page views ${views ? `<b>${escape(views.count)}</b> · ${escape(views.period)} SGT` : "· Collecting data"}</p>`}
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
     <div class="quotes-heading">
@@ -183,7 +193,7 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
   </section>
   <section class="method" id="method">
     <h2>How this ranking works</h2>
-    <p>We multiply published short-context rates by total input and output across requests. We compare regular listed rates and label the current Ofox sale rate when it applies. Each provider appears once. Equal prices share a rank. Route, region, per-request limits and account terms can affect what you pay.</p>
+    <p>We multiply published short-context rates by total input and output across requests. ${deep ? "We match the dated release across catalogs. DeepSeek direct uses the selected time band. Other providers use their listed rates. We exclude separate Hosted routes, batch jobs and cached inputs." : "We compare regular listed rates and label the current Ofox sale rate when it applies."} Each provider appears once. Equal prices share a rank. Route, region, per-request limits and account terms can affect what you pay.</p>
     <p>Ofox publishes this comparison and appears in it. The ranking checks providers’ public sources daily and keeps each quote’s original time when a source can’t be verified.</p>
   </section>
   <footer><a href="https://github.com/happymia00/gpt-api-price-ranking">Source and update process on GitHub</a></footer>
@@ -202,11 +212,18 @@ const views = Number.isSafeInteger(audience.pageViews) && audience.pageViews >= 
     }
   : null;
 const snapshot = await loadPrices({refreshNow:process.argv.includes("--refresh")});
+const deepSnapshot = await loadDeepSeek(process.argv.includes("--refresh"));
+const pages = [...models, ...deepModels];
 const data = models.map(([id]) => rankedModel(snapshot.data.find(row => row.id === id), snapshot.attemptedAt));
+data.push(...deepModels.map(model => deepRanking(deepSnapshot, model)));
 await mkdir("dist/social", {recursive:true});
 await Promise.all(["ranking.css", "share.js", "analytics.js", "social.png"].map(file => copyFile(file, join("dist", file))));
-await Promise.all(models.map(async (model, index) => {
-  const [id, label, path] = model;
+await Promise.all(pages.map(async (model, index) => {
+  const [id, label, path, period] = model;
+  const deep = Boolean(period);
+  const brand = deep ? "DeepSeek" : "OpenAI";
+  const heading = deep ? "DeepSeek API Pricing" : "GPT API Price Ranking";
+  const snapshotFile = deep ? "deepseek.json" : "prices.json";
   const { rows, checkedAt } = data[index];
   rows.forEach(row => { if (row.short) row.note = {short:row.short}; });
   const leaders = rows.slice(0, 3);
@@ -218,7 +235,7 @@ await Promise.all(models.map(async (model, index) => {
     extraTies.length > 1 ? `${extraTies.length} more tied at #${lastRank}` : "";
   const png = renderShareCard({ model: label, leaders, ofox: ofoxIndex >= leaders.length ? ofox?.row : null, workload, tieNote, money,
     checkDate: `${cardDate.format(new Date(checkedAt))} SGT` });
-  const imagePath = `social/${id}.png`;
+  const imagePath = `social/${id}${model[3] ? "-" + model[3].toLowerCase() : ""}.png`;
   const version = createHash("sha256").update(png).digest("hex").slice(0, 12);
   const image = `${origin}${imagePath}?v=${version}`;
   const folder = join("dist", model[2]);
@@ -229,8 +246,9 @@ await Promise.all(models.map(async (model, index) => {
   ]);
 }));
 await writeFile("dist/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  models.map(model => `  <url><loc>${escape(origin + model[2])}</loc></url>`).join("\n") + "\n</urlset>\n");
+  pages.map(model => `  <url><loc>${escape(origin + model[2])}</loc></url>`).join("\n") + "\n</urlset>\n");
 await writeFile("dist/robots.txt", "User-agent: *\nAllow: /\nSitemap: " + origin + "sitemap.xml\n");
+await writeFile("dist/deepseek.json", JSON.stringify(deepSnapshot, null, 2));
 await writeFile("dist/prices.json", JSON.stringify(snapshot, null, 2) + "\n");
 await writeFile("dist/.nojekyll", "");
-console.log("Built " + data.map((model) => model.model.name + " (" + model.rows.length + " quotes)").join(", "));
+console.log("Built " + data.map((model, index) => pages[index][1] + " (" + model.rows.length + " quotes)").join(", "));

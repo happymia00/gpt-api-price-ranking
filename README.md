@@ -1,6 +1,8 @@
-# GPT API Price Ranking
+# GPT and DeepSeek API Price Rankings
 
-[Open the price ranking](https://happymia00.github.io/gpt-api-price-ranking/)
+[DeepSeek API pricing](https://happymia00.github.io/gpt-api-price-ranking/deepseek/) compares V4.1 Flash 1214 and V4 Pro 0813. Switch between peak and off-peak to compare the two DeepSeek direct rates with published gateway prices. Each version and time band has a shareable URL. [Daily DeepSeek data](https://happymia00.github.io/gpt-api-price-ranking/deepseek.json)
+
+[Open the GPT price ranking](https://happymia00.github.io/gpt-api-price-ranking/)
 
 Compare published quotes for GPT-6.2 Sol, GPT-6.2 Astra and GPT-5.4 Mini. Each model has a shareable link and a card with its lowest quotes. The full table links each price to its original source and shows when it was checked.
 
@@ -26,4 +28,4 @@ The ranking sends three events to Ofox's existing GA4 property. Filter reporting
 
 Model pages use their model ID as `item_id`. Ofox destination links keep their existing UTM parameters. The ranking does not send the standard `page_view` event.
 
-The public page view total is the count of GA4 `ranking_visit` events on the three production model paths in `data/ranking-views.json`. Use complete Singapore calendar days starting December 15, 2026 and exclude QA paths, campaigns, and verification traffic. Export only the aggregate count and its date range. The page shows “Collecting data” until the first validated total is available.
+The public page view total is the count of GA4 `ranking_visit` events on the three GPT production model paths in `data/ranking-views.json`. Use complete Singapore calendar days starting December 15, 2026 and exclude QA paths, campaigns, and verification traffic. Export only the aggregate count and its date range. The page shows “Collecting data” until the first validated total is available.

@@ -207,3 +207,39 @@ footer { margin-top: 14px; color: var(--muted); font-size: 13px; }
   .evidence summary { line-height: 44px; }
   .evidence details { margin-top: 0; }
 }
+
+.family { color: var(--accent); font-weight: 650; }
+.deepseek {
+  --page: #101c30;
+  --surface: #17263d;
+  --raised: #223858;
+  --line: #344967;
+  --accent: #93baff;
+  --tint: #1b365e;
+  --ink: #e2ebfa;
+  --muted: #b0bfd6;
+  background: var(--page);
+}
+.deepseek .page-head h1 { font-weight: 650; letter-spacing: -.045em; }
+.deepseek .price-check { border-radius: 14px; border: 1px solid var(--line); }
+.deepseek .price-check summary::before {
+  background: repeating-radial-gradient(ellipse at 62% 180%, transparent 0 12px, rgb(147 186 255 / .15) 13px 14px, transparent 15px 22px);
+  clip-path: none;
+}
+.deepseek .check-time > strong { font-size: clamp(30px, 4vw, 50px); }
+.deepseek .rank { border-radius: 50%; }
+.deepseek .models { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.periods, .periods nav { display: flex; align-items: center; gap: 6px; }
+.periods { font-size: 13px; margin: 6px 0 10px; flex-wrap: wrap; justify-content: space-between; }
+.periods a { display: grid; place-items: center; padding: 0 14px; min-height: 40px; text-decoration: none; border-radius: 20px; }
+.periods [aria-current] { background: var(--accent); color: var(--page); font-weight: 700; }
+.periods summary { cursor: pointer; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding-block: 10px; }
+.periods details[open] { flex-basis: 100%; }
+.periods p { max-width: 80ch; }
+@media (max-width: 650px) {
+  .deepseek .check-time > strong { font-size: 26px; }
+  .deepseek .page-head h1 { font-size: clamp(19px, 6vw, 32px); }
+  .deepseek .models { margin-bottom: 4px; }
+  .periods { font-size: 12px; margin: 0 0 5px; }
+  .periods a { padding: 0 12px; }
+}

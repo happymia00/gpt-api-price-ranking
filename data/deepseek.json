@@ -1,0 +1,229 @@
+{
+  "attemptedAt": "2026-12-16T02:32:33.308Z",
+  "quotes": [
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "DeepSeek",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "rates": {
+        "Peak": [
+          0.3,
+          1.2
+        ],
+        "Off-peak": [
+          0.15,
+          0.6
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.449Z"
+    },
+    {
+      "id": "deepseek-v4-pro-0813",
+      "provider": "DeepSeek",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "rates": {
+        "Peak": [
+          1.32,
+          3.96
+        ],
+        "Off-peak": [
+          0.66,
+          1.98
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.453Z"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "Vercel AI Gateway",
+      "source": "https://ai-gateway.vercel.sh/v1/models",
+      "rates": {
+        "Peak": [
+          0.3,
+          1.2
+        ],
+        "Off-peak": [
+          0.3,
+          1.2
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.666Z"
+    },
+    {
+      "id": "deepseek-v4-pro-0813",
+      "provider": "Vercel AI Gateway",
+      "source": "https://ai-gateway.vercel.sh/v1/models",
+      "rates": {
+        "Peak": [
+          1.32,
+          3.96
+        ],
+        "Off-peak": [
+          1.32,
+          3.96
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.666Z"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "OpenRouter",
+      "source": "https://openrouter.ai/api/v1/models",
+      "rates": {
+        "Peak": [
+          0.3,
+          1.2
+        ],
+        "Off-peak": [
+          0.3,
+          1.2
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.681Z"
+    },
+    {
+      "id": "deepseek-v4-pro-0813",
+      "provider": "OpenRouter",
+      "source": "https://openrouter.ai/api/v1/models",
+      "rates": {
+        "Peak": [
+          1.32,
+          3.96
+        ],
+        "Off-peak": [
+          1.32,
+          3.96
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.681Z"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "Kilo Gateway",
+      "source": "https://api.kilo.ai/api/gateway/models",
+      "rates": {
+        "Peak": [
+          0.3,
+          1.2
+        ],
+        "Off-peak": [
+          0.3,
+          1.2
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.728Z"
+    },
+    {
+      "id": "deepseek-v4-pro-0813",
+      "provider": "Kilo Gateway",
+      "source": "https://api.kilo.ai/api/gateway/models",
+      "rates": {
+        "Peak": [
+          1.32,
+          3.96
+        ],
+        "Off-peak": [
+          1.32,
+          3.96
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.728Z"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "OrcaRouter",
+      "source": "https://api.orcarouter.ai/v1/models",
+      "rates": {
+        "Peak": [
+          0.15,
+          0.6
+        ],
+        "Off-peak": [
+          0.15,
+          0.6
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.957Z"
+    },
+    {
+      "id": "deepseek-v4-pro-0813",
+      "provider": "OrcaRouter",
+      "source": "https://api.orcarouter.ai/v1/models",
+      "rates": {
+        "Peak": [
+          0.66,
+          1.98
+        ],
+        "Off-peak": [
+          0.66,
+          1.98
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:32.957Z"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "LLM Gateway",
+      "source": "https://api.llmgateway.io/v1/models",
+      "rates": {
+        "Peak": [
+          0.15,
+          0.6
+        ],
+        "Off-peak": [
+          0.15,
+          0.6
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:33.278Z"
+    },
+    {
+      "id": "deepseek-v4-pro-0813",
+      "provider": "LLM Gateway",
+      "source": "https://api.llmgateway.io/v1/models",
+      "rates": {
+        "Peak": [
+          1.32,
+          3.96
+        ],
+        "Off-peak": [
+          1.32,
+          3.96
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:33.278Z"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "provider": "Ofox",
+      "source": "https://api.ofox.ai/v1/models/catalog?limit=500",
+      "rates": {
+        "Peak": [
+          0.3,
+          1.2
+        ],
+        "Off-peak": [
+          0.3,
+          1.2
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:33.308Z"
+    },
+    {
+      "id": "deepseek-v4-pro-0813",
+      "provider": "Ofox",
+      "source": "https://api.ofox.ai/v1/models/catalog?limit=500",
+      "rates": {
+        "Peak": [
+          1.32,
+          3.96
+        ],
+        "Off-peak": [
+          1.32,
+          3.96
+        ]
+      },
+      "checkedAt": "2026-12-16T02:32:33.308Z"
+    }
+  ]
+}
