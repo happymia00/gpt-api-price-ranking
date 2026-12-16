@@ -1,3 +1,4 @@
+import { references } from "./flash-references.mjs";
 import { readFile } from "node:fs/promises";
 import { fetchText, htmlRows } from "./pricing.mjs";
 import { origin } from "./snapshot.mjs";
@@ -24,7 +25,26 @@ const sources = [
   ["NanoGPT", "https://nano-gpt.com/api/v1/models?detailed=true"],
   ["Requesty", "https://router.requesty.ai/v1/models"],
   ["DeepSeek", docs],
+  ["Cloudflare Workers AI", "https://developers.cloudflare.com/workers-ai/platform/pricing/"],
+  ["B.AI", "https://docs.b.ai/zh-Hans/llmservice/models/deepseek-v4-1-flash/"],
 ];
+
+function providerTable(body,id,provider) {
+  const table = htmlRows(body);
+  if (provider === "B.AI") {
+    if (!table.some(row=>row.includes(id))) return null;
+    const pair = name => {
+      const row = table.find(r=>r[0]===name);
+      return [1,4].map(i=>Number(row?.[i]?.match(/^\$([\d.]+)$/)?.[1]));
+    };
+    return {Peak:pair("高峰时段"),"Off-peak":pair("空闲时段")};
+  }
+  const line = table.find(row=>row[0]==="@cf/deepseek-ai/"+id)?.[1];
+  const parts = line?.match(/^\$([\d.]+) per M input tokens .*?\$([\d.]+) per M output tokens$/);
+  if(!parts) return null;
+  const pair = parts.slice(1).map(Number);
+  return {Peak:pair,"Off-peak":pair};
+}
 
 function officialRates(html, id) {
   const rows = htmlRows(html);
@@ -103,12 +123,15 @@ export async function loadDeepSeek(refresh) {
   });
   if (!refresh) return seed;
   const saved = await fetchText(origin + "deepseek.json").then(JSON.parse).catch(() => null);
+  const extra = references(seed,saved);
   const quotes = [];
   await Promise.all(sources.map(async ([provider, source]) => {
-    const body = await fetchText(source).then(text => source === docs ? text : JSON.parse(text).data)
+    const table = ["B.AI","Cloudflare Workers AI"].includes(provider);
+    const body = await fetchText(source).then(text => table || source === docs ? text : JSON.parse(text).data)
       .catch(() => null);
     for (const [id] of releases) {
-      const rates = !body ? null : source === docs ? officialRates(body, id) : catalogRates(body, id, provider);
+      if(provider==="B.AI" && id!==releases[0][0]) continue;
+      const rates = !body ? null : table ? providerTable(body,id,provider) : source === docs ? officialRates(body, id) : catalogRates(body, id, provider);
       if (rates && Object.values(rates).flat().every(v => Number.isFinite(v) && v > 0)) {
         quotes.push({ id, provider, source, rates, checkedAt: new Date().toISOString() });
       } else {
@@ -121,7 +144,7 @@ export async function loadDeepSeek(refresh) {
     }
   }));
   const routes = await Promise.all(releases.map(([id]) => loadRoutes(id, seed, saved)));
-  return { attemptedAt: new Date().toISOString(), quotes, routes: routes.filter(Boolean) };
+  return { attemptedAt: new Date().toISOString(), quotes, references:await extra, routes: routes.filter(Boolean) };
 }
 
 export function deepRanking(snapshot, [id, , , period]) {
@@ -131,7 +154,7 @@ export function deepRanking(snapshot, [id, , , period]) {
     const terms = q.provider === "Requesty" ? "DeepSeek route with the 5% managed pricing markup included." :
       direct ? period + " direct rate for " + id + "." :
       "Published catalog rate for " + id + ". Provider terms may vary.";
-    const short = [direct && period + " rate", q.retained && "Earlier quote"].filter(Boolean).join(" · ");
+    const short = [q.provider==="B.AI" && "Before promos", q.provider==="Cloudflare Workers AI" && "Paid access", direct && period + " rate", q.retained && "Earlier quote"].filter(Boolean).join(" · ");
     return { ...q, input, output, terms, short,
       value: Number((3 * input + output).toFixed(9)) };
   }).sort((a,b) => a.value - b.value || a.provider.localeCompare(b.provider));
@@ -140,6 +163,6 @@ export function deepRanking(snapshot, [id, , , period]) {
   rows.forEach((row,i) => {
     row.rank = i && row.value === rows[i-1].value ? rows[i-1].rank : i + 1;
   });
-  return { rows, official, routes: snapshot.routes?.find(item => item.id === id), attemptedAt: snapshot.attemptedAt,
+  return { rows, official, references:id===releases[0][0]?snapshot.references:null, routes: snapshot.routes?.find(item => item.id === id), attemptedAt: snapshot.attemptedAt,
     checkedAt: rows.map(row => row.checkedAt).sort().at(-1) };
 }

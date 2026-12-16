@@ -46,6 +46,18 @@ function ofoxReferral(href, content) {
   return url.href;
 }
 
+function referenceList(rows, period) {
+  if (!rows?.length) return "";
+  return `<details class="routes extra">
+    <summary>More offers · CNY, routes &amp; plans (${rows.length})</summary>
+    <p>Outside the USD ranking. ${period} input / output per million tokens where available. A single quote does not confirm both periods. Community claims are unverified.</p>
+    <ul>${rows.map(r=>`<li>
+      <span><a href="${escape(r.source)}">${escape(r.provider)} ↗</a><small>${escape(r.label)}</small></span>
+      <span><b>${escape(period==="Off-peak" && r.low ? r.low : r.peak)}</b><small>${r.retained?"Earlier source":"Source"} · ${checked(r.checkedAt)}</small></span>
+    </li>`).join("")}</ul>
+  </details>`;
+}
+
 function routeList(routes) {
   if (!routes?.rows.length) return "";
   const items = routes.rows.map(row => `
@@ -163,7 +175,7 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
   </header>
   <nav class="models" aria-label="Models">${nav}</nav>
   ${deep ? `<div class="periods"><nav aria-label="DeepSeek direct pricing">${periods}</nav>
-    <details><summary>Peak hours (UTC)</summary><p>Mon–Fri 01:00–04:00 and 06:00–10:00 UTC. Other hours, weekends and Chinese public holidays are off-peak. Only DeepSeek direct changes with this switch. Other providers show their published catalog rates.</p></details></div>` : ""}
+    <details><summary>Peak hours (UTC)</summary><p>Mon–Fri 01:00–04:00 and 06:00–10:00 UTC. Other hours, weekends and Chinese public holidays are off-peak. Time bands apply where published. A single catalog rate does not confirm separate peak and off-peak billing.</p></details></div>` : ""}
   <details class="price-check">
     <summary>
       <span class="check-label"><strong>Daily price check</strong><small>Last successful check</small></span>
@@ -194,6 +206,7 @@ function render(model, data, { leaders, ofox, tieNote, image, views }) {
       ${official ? `<a class="reference official-reference" href="${escape(official.source)}"><span>${deep ? "DeepSeek " + period.toLowerCase() : "OpenAI list price"} ↗</span><strong class="number">${money(official.value)}</strong></a>` : ""}
     </div>
     ${routeList(data.routes)}
+    ${referenceList(data.references,period)}
     ${deep ? "" : `<p class="ranking-views">Ranking page views ${views ? `<b>${escape(views.count)}</b> · ${escape(views.period)} SGT` : "· Collecting data"}</p>`}
   </section>
   <section class="quotes" id="all-quotes" aria-labelledby="quotes-title">
