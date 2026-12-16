@@ -281,3 +281,5 @@ await writeFile("dist/deepseek.json", JSON.stringify(deepSnapshot, null, 2));
 await writeFile("dist/prices.json", JSON.stringify(snapshot, null, 2) + "\n");
 await writeFile("dist/.nojekyll", "");
 console.log("Built " + data.map((model, index) => pages[index][1] + " (" + model.rows.length + " quotes)").join(", "));
+await mkdir("dist/preview/weekend-pass", {recursive:true});
+await copyFile("previews/weekend.html","dist/preview/weekend-pass/index.html");
